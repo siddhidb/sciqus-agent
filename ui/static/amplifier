@@ -1,0 +1,721 @@
+// // ===============================
+// // DOM REFERENCES
+// // ===============================
+// const queryInput = document.getElementById("queryInput");
+// const groqKey = document.getElementById("groqKey");
+// const serpapiKey = document.getElementById("serpapiKey");
+// const chatList = document.getElementById("chatList");
+
+// // Panels
+// const panels = {
+//   answer: document.getElementById("answer"),
+//   sources: document.getElementById("sources"),
+//   inspector: document.getElementById("inspector"),
+//   confidence: document.getElementById("confidence")
+// };
+
+// // Tabs
+// const tabs = document.querySelectorAll(".tab");
+
+// // ===============================
+// // API KEY STORAGE
+// // ===============================
+// function saveKeys() {
+//   localStorage.setItem("groq", groqKey.value.trim());
+//   localStorage.setItem("serpapi", serpapiKey.value.trim());
+//   alert("API keys saved");
+// }
+
+// window.onload = () => {
+//   groqKey.value = localStorage.getItem("groq") || "";
+//   serpapiKey.value = localStorage.getItem("serpapi") || "";
+// };
+
+// // ===============================
+// // TAB HANDLING
+// // ===============================
+// function activateTab(tabName) {
+//   tabs.forEach(t => t.classList.remove("active"));
+//   document.querySelector(`[data-tab="${tabName}"]`).classList.add("active");
+
+//   Object.values(panels).forEach(p => p.classList.remove("active"));
+//   panels[tabName].classList.add("active");
+// }
+
+// tabs.forEach(tab => {
+//   tab.onclick = () => activateTab(tab.dataset.tab);
+// });
+
+// // ===============================
+// // HELPERS
+// // ===============================
+// function clearPanels() {
+//   Object.values(panels).forEach(p => (p.innerHTML = ""));
+// }
+
+// function showLoader() {
+//   panels.answer.innerHTML = `
+//     <div class="loader">
+//       <div class="spinner"></div>
+//       <b id="liveStatus">Analyzing company intelligence...</b>
+//       <div id="timeline" class="timeline"></div>
+//     </div>
+//   `;
+//   activateTab("answer");
+// }
+
+
+// function addHistory(query) {
+//   const li = document.createElement("li");
+//   li.innerText = query;
+//   li.onclick = () => {
+//     queryInput.value = query;
+//     sendQuery();
+//   };
+//   chatList.prepend(li);
+// }
+// // ==============================++++++++++
+
+// // function startTimelineStream(runId) {
+// //   const timeline = document.getElementById("timeline");
+// //   if (!timeline) return;
+
+// //   timeline.innerHTML = ""; // clear old logs
+
+// //   const evtSource = new EventSource(`/api/chat/stream/${runId}`);
+
+// //   evtSource.onmessage = (event) => {
+// //     const div = document.createElement("div");
+// //     div.className = "timeline-step";
+// //     // div.textContent = event.data;
+// //     div.textContent = event.data.replace(/^\[.*?\]\s*/, "");
+
+// //     timeline.appendChild(div);
+// //     timeline.scrollTop = timeline.scrollHeight;
+// //   };
+
+// //   evtSource.onerror = () => {evtSource.close();
+// //   };
+// // }
+// function startTimelineStream(runId) {
+//   const timeline = document.getElementById("timeline");
+//   const liveStatus = document.getElementById("liveStatus");
+
+//   if (!timeline) return;
+
+//   timeline.innerHTML = "";
+
+//   const evtSource = new EventSource(`/api/chat/stream/${runId}`);
+
+//   evtSource.onmessage = (event) => {
+//     const cleanText = event.data.replace(/^\[.*?\]\s*/, "");
+
+//     // ✅ 1. Update headline status (THIS FIXES YOUR ISSUE)
+//     if (liveStatus) {
+//       liveStatus.innerText = cleanText;
+//     }
+
+//     // ✅ 2. Append to timeline
+//     const div = document.createElement("div");
+//     div.className = "timeline-step";
+//     div.innerText = cleanText;
+
+//     timeline.appendChild(div);
+//     timeline.scrollTop = timeline.scrollHeight;
+//   };
+
+//   evtSource.onerror = () => {
+//     evtSource.close();
+//   };
+// }
+
+
+// // ===============================+++++++++
+// // ===============================
+// // MAIN QUERY HANDLER
+// // ===============================
+// async function sendQuery() {
+//   const query = queryInput.value.trim();
+//   if (!query) return;
+
+//   queryInput.value = "";
+//   clearPanels();
+//   showLoader();
+//   addHistory(query);
+
+//   try {
+//     const res = await fetch("/api/chat", {
+//       method: "POST",
+//       headers: { "Content-Type": "application/json" },
+//       body: JSON.stringify({
+//         query: query,
+//         serpapi_key: localStorage.getItem("serpapi"),
+//         groq_api_key: localStorage.getItem("groq")
+//       })
+//     });
+
+//     if (!res.ok) {
+//       throw new Error("Backend error");
+//     }
+
+//     // const data = await res.json();
+//     // renderResponse(data);
+// // +++++++
+
+//   // const data = await res.json();
+
+//   //   // 🔥 START PROCESS TIMELINE
+//   //   if (data.run_id) {
+//   //     // activateTab("inspector");     // auto switch to Inspector
+//   //     startTimelineStream(data.run_id);
+//   //   }
+
+//   //   renderResponse(data);
+
+//   const data = await res.json();
+
+//   // 🔥 START STREAM FIRST
+//   if (data.run_id) {
+//     startTimelineStream(data.run_id);
+//   }
+
+//   // 🔥 THEN render final content
+//   renderResponse(data);
+
+//   } catch (err) {
+//     loader.remove();
+//     sendBtn.disabled = false;
+
+//     if (err.message.includes("SerpAPI")) {
+//         addMessage("bot", "❌ SerpAPI error. Please check your SerpAPI key.");
+//     } 
+//     else if (err.message.includes("Groq")) {
+//         addMessage("bot", "❌ Groq API error. Please check your Groq API key.");
+//     } 
+//     else {
+//         addMessage("bot", "❌ Server error. Check backend logs.");
+//     }
+
+//     console.error(err);
+// }
+
+// }
+
+// // ===============================
+// // RESPONSE RENDERING
+// // ===============================
+// function renderResponse(response) {
+//   // // clearPanels();
+//   // panels.answer.innerHTML = "";
+//   const decision = response.decision;
+//   const analysis = response.analysis;
+//   const sources = response.sources;
+
+//   // -------------------------------
+//   // ANSWER TAB
+//   // -------------------------------
+//   // panels.answer.innerHTML = `
+//   //   <h2>${decision.company}</h2>
+//   //   <div class="intent-chip">Intent: ${decision.intent.toUpperCase()}</div>
+//   //   <p><b>Tools used:</b> ${decision.tools.join(", ")}</p>
+//   // `;
+
+//   if (analysis) {
+//     panels.answer.innerHTML += `
+//       <h3>Summary</h3>
+//       <p>${analysis}</p>
+//     `;
+//   } else {
+//     panels.answer.innerHTML += `
+//       <p><i>Showing live information without analysis.</i></p>
+//     `;
+//   }
+
+//   // -------------------------------
+//   // SOURCES TAB
+//   // -------------------------------
+//   sources.forEach(group => {
+//     panels.sources.innerHTML += `<h3>${group.type.toUpperCase()}</h3>`;
+//     group.results.forEach(r => {
+//       panels.sources.innerHTML += `
+//         <div class="card">
+//           <b>${r.title}</b>
+//           <p>${r.snippet}</p>
+//           <a href="${r.link}" target="_blank">Open source</a>
+//         </div>
+//       `;
+//     });
+//   });
+
+//   // -------------------------------
+//   // INSPECTOR TAB (Explainability)
+//   // -------------------------------
+//   panels.inspector.innerHTML = `
+//     <h3>Agent Decision Trace</h3>
+//     <pre>${JSON.stringify(decision, null, 2)}</pre>
+//   `;
+
+//   // -------------------------------
+//   // CONFIDENCE TAB
+//   // -------------------------------
+// //   if (response.confidence_score) {
+// //     panels.confidence.innerHTML = `
+// //       <h3>Confidence Score</h3>
+// //       <div class="card">
+// //         <b>${response.confidence_score}/100</b>
+// //         <p>Derived from hiring activity, news frequency and sentiment.</p>
+// //       </div>
+// //     `;
+// //   } else {
+// //     panels.confidence.innerHTML = `
+// //       <i>No confidence score generated for this query.</i>
+// //     `;
+// //   }
+
+
+
+//   activateTab("answer");
+//   renderConfidence(response.confidence);
+// }
+// // function renderConfidence(confidence) {
+// //     const tab = document.getElementById("confidenceTab");
+
+// //     if (!confidence) {
+// //         tab.innerHTML = "<i>Confidence not available.</i>";
+// //         return;
+// //     }
+
+// //     tab.innerHTML = `
+// //         <div class="card">
+// //             <h2 style="font-size:42px;color:#3b82f6">
+// //                 ${confidence.score}/100
+// //             </h2>
+
+// //             <h4>Signal Breakdown</h4>
+// //             <ul>
+// //                 <li>📰 News: ${confidence.breakdown.news}</li>
+// //                 <li>💼 Jobs: ${confidence.breakdown.jobs}</li>
+// //                 <li>⭐ Sentiment: ${confidence.breakdown.sentiment}</li>
+// //             </ul>
+
+// //             <p><b>Explanation:</b> ${confidence.explanation}</p>
+// //         </div>
+// //     `;
+// // }
+// function renderConfidence(confidence) {
+//     panels.confidence.innerHTML = "";
+
+//     if (!confidence || confidence.score === undefined) {
+//         panels.confidence.innerHTML =
+//             "<i>No confidence score available.</i>";
+//         return;
+//     }
+
+//     panels.confidence.innerHTML = `
+//         <h3>Confidence Score</h3>
+
+//         <div class="confidence-score">
+//             ${confidence.score}/100
+//         </div>
+
+//         <h4>Signal Breakdown</h4>
+//         <ul>
+//             ${Object.entries(confidence.breakdown)
+//                 .map(([k, v]) => `<li><b>${k}</b>: ${v}</li>`)
+//                 .join("")}
+//         </ul>
+
+//         <p><i>${confidence.explanation}</i></p>
+//     `;
+// }
+
+
+
+
+
+let streamCompleted = false;
+
+// ===============================
+// DOM REFERENCES
+// ===============================
+const queryInput = document.getElementById("queryInput");
+const groqKey = document.getElementById("groqKey");
+const serpapiKey = document.getElementById("serpapiKey");
+const chatList = document.getElementById("chatList");
+
+const panels = {
+  answer: document.getElementById("answer"),
+  sources: document.getElementById("sources"),
+  inspector: document.getElementById("inspector"),
+  confidence: document.getElementById("confidence")
+};
+
+const tabs = document.querySelectorAll(".tab");
+
+// ===============================
+// API KEY STORAGE
+// ===============================
+function saveKeys() {
+  localStorage.setItem("groq", groqKey.value.trim());
+  localStorage.setItem("serpapi", serpapiKey.value.trim());
+  alert("API keys saved");
+}
+
+window.onload = () => {
+  groqKey.value = localStorage.getItem("groq") || "";
+  serpapiKey.value = localStorage.getItem("serpapi") || "";
+};
+
+// ===============================
+// TAB HANDLING
+// ===============================
+function activateTab(tabName) {
+  tabs.forEach(t => t.classList.remove("active"));
+  document.querySelector(`[data-tab="${tabName}"]`).classList.add("active");
+
+  Object.values(panels).forEach(p => p.classList.remove("active"));
+  panels[tabName].classList.add("active");
+}
+
+tabs.forEach(tab => {
+  tab.onclick = () => activateTab(tab.dataset.tab);
+});
+
+// ===============================
+// HELPERS
+// ===============================
+function clearPanels() {
+  panels.sources.innerHTML = "";
+  panels.confidence.innerHTML = "";
+}
+
+// ===============================
+// LOADER + LIVE FLOW
+// ===============================
+// function showLoader() {
+//   panels.answer.innerHTML = `
+//     <!-- loader (NO timeline here) -->
+//     <div class="loader" id="loaderBox">
+//       <div class="spinner"></div>
+//       <b id="liveStatus">Starting agent flow...</b>
+//     </div>
+
+//     <!-- inspector (ONLY place with timeline) -->
+//     <section id="inspector" class="panel">
+//       <div id="timeline" class="timeline"></div>
+//     </section>
+
+//   `;
+//   activateTab("answer");
+// }
+
+// function showLoader() {
+//   panels.answer.innerHTML = `
+//     <div class="loader" id="loaderBox">
+//       <div class="spinner"></div>
+//       <b id="liveStatus">Starting agent flow...</b>
+//     </div>
+//   `;
+//   activateTab("answer");
+// }
+
+// function showLoader() {
+//   panels.answer.innerHTML = `
+//     <div class="loader" id="loaderBox">
+//       <div class="spinner"></div>
+//       <b id="liveStatus">Starting agent flow...</b>
+//       <div id="timeline" class="timeline"></div>
+//     </div>
+//   `;
+//   activateTab("answer");
+// }
+
+function showLoader() {
+  panels.answer.innerHTML = `
+    <div class="process-box" id="loaderBox">
+
+      <h3 class="process-title">🔎 Analyzing company intelligence</h3>
+
+      <!-- live changing single-line status -->
+      <div class="process-status">
+        <span class="spinner"></span>
+        <span id="liveStatus">Initializing agent pipeline…</span>
+      </div>
+
+      <!-- step-by-step process log -->
+      <div id="timeline" class="timeline"></div>
+
+    </div>
+  `;
+
+  activateTab("answer");
+}
+
+
+
+function addHistory(query) {
+  const li = document.createElement("li");
+  li.innerText = query;
+  li.onclick = () => {
+    queryInput.value = query;
+    sendQuery();
+  };
+  chatList.prepend(li);
+}
+
+// ===============================
+// LIVE PROCESS STREAM (SSE)
+// ===============================
+let evtSource = null;
+
+// function startTimelineStream(runId) {
+//   const timeline = document.getElementById("timeline");
+//   const liveStatus = document.getElementById("liveStatus");
+
+//   if (!timeline) return;
+
+//   timeline.innerHTML = "";
+
+//   if (evtSource) evtSource.close();
+
+//   evtSource = new EventSource(`/api/chat/stream/${runId}`);
+
+//   evtSource.onmessage = (event) => {
+//     const text = event.data.replace(/^\[.*?\]\s*/, "");
+
+//     if (liveStatus) liveStatus.innerText = text;
+
+//     const step = document.createElement("div");
+//     step.className = "timeline-step";
+//     step.innerText = text;
+
+//     timeline.appendChild(step);
+//     timeline.scrollTop = timeline.scrollHeight;
+//   };
+
+//   evtSource.onerror = () => evtSource.close();
+// }
+// function startTimelineStream(runId) {
+//   activateTab("inspector"); // 🔥 ALWAYS switch
+
+//   const timeline = document.getElementById("timeline");
+//   const liveStatus = document.getElementById("liveStatus");
+
+//   timeline.innerHTML = "";
+
+//   if (window.evtSource) window.evtSource.close();
+
+//   window.evtSource = new EventSource(`/api/chat/stream/${runId}`);
+
+//   window.evtSource.onmessage = (event) => {
+//     const clean = event.data.replace(/^\[.*?\]\s*/, "");
+
+//     if (liveStatus) liveStatus.innerText = clean;
+
+//     const step = document.createElement("div");
+//     step.className = "timeline-step";
+//     step.innerText = clean;
+
+//     timeline.appendChild(step);
+//     timeline.scrollTop = timeline.scrollHeight;
+//   };
+
+//   window.evtSource.onerror = () => window.evtSource.close();
+// }
+function startTimelineStream(runId) {
+  const timeline = document.getElementById("timeline");
+  const liveStatus = document.getElementById("liveStatus");
+
+  if (!timeline || !liveStatus) return;
+
+  if (evtSource) evtSource.close();
+
+  evtSource = new EventSource(`/api/chat/stream/${runId}`);
+
+  evtSource.onmessage = (event) => {
+    const text = event.data.replace(/^\[.*?\]\s*/, "");
+
+    // update live headline
+    liveStatus.innerText = text;
+
+    // append timeline step
+    const step = document.createElement("div");
+    step.className = "timeline-step";
+    step.innerText = text;
+    timeline.appendChild(step);
+
+    timeline.scrollTop = timeline.scrollHeight;
+
+    // 👇 detect completion (VERY IMPORTANT)
+    if (
+      text.toLowerCase().includes("confidence") ||
+      text.toLowerCase().includes("completed")
+    ) {
+      streamCompleted = true;
+      evtSource.close();
+    }
+  };
+
+  evtSource.onerror = () => evtSource.close();
+}
+
+
+// ===============================
+// MAIN QUERY HANDLER
+// ===============================
+// async function sendQuery() {
+//   const query = queryInput.value.trim();
+//   if (!query) return;
+
+//   queryInput.value = "";
+//   clearPanels();
+//   showLoader();
+//   addHistory(query);
+
+//   try {
+//     const res = await fetch("/api/chat", {
+//       method: "POST",
+//       headers: { "Content-Type": "application/json" },
+//       body: JSON.stringify({
+//         query,
+//         serpapi_key: localStorage.getItem("serpapi"),
+//         groq_api_key: localStorage.getItem("groq")
+//       })
+//     });
+
+//     if (!res.ok) throw new Error("Backend error");
+
+//     const data = await res.json();
+
+//     if (data.run_id) {
+//       activateTab("inspector");
+//       startTimelineStream(data.run_id);
+//     }
+
+//     renderResponse(data);
+
+//   } catch (err) {
+//     panels.answer.innerHTML = "<p style='color:red'>❌ Server error</p>";
+//     console.error(err);
+//   }
+// }
+async function sendQuery() {
+  const query = queryInput.value.trim();
+  if (!query) return;
+
+  queryInput.value = "";
+  clearPanels();
+  showLoader();
+  addHistory(query);
+
+  try {
+    const res = await fetch("/api/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        query,
+        serpapi_key: localStorage.getItem("serpapi"),
+        groq_api_key: localStorage.getItem("groq")
+      })
+    });
+
+    if (!res.ok) throw new Error("Backend error");
+
+    const data = await res.json();
+
+    // 🔥 START STREAM IMMEDIATELY
+    if (data.run_id) {
+      startTimelineStream(data.run_id);
+    }
+
+    // // 🔥 FINAL RENDER (STOP LOADER)
+    // renderResponse(data);
+// ✅ Wait until stream finishes
+  const waitForStream = setInterval(() => {
+    if (streamCompleted) {
+      clearInterval(waitForStream);
+      renderResponse(data);
+    }
+  }, 200);
+
+  } catch (err) {
+    panels.answer.innerHTML = "<p style='color:red'>❌ Server error</p>";
+    console.error(err);
+  }
+}
+
+if (evtSource) evtSource.close();
+
+// const loader = document.getElementById("loaderBox");
+// if (loader) loader.remove();
+const liveStatus = document.getElementById("liveStatus");
+if (liveStatus) {
+  liveStatus.innerText = "Analysis complete";
+}
+
+// ===============================
+// RESPONSE RENDERING
+// ===============================
+function renderResponse(response) {
+  const loader = document.getElementById("loaderBox");
+  if (loader) loader.remove();
+
+  const { decision, analysis, sources, confidence } = response;
+
+  panels.answer.innerHTML += `
+    <h2>${decision.company}</h2>
+    <div class="intent-chip">Intent: ${decision.intent.toUpperCase()}</div>
+    <p><b>Tools used:</b> ${decision.tools.join(", ")}</p>
+  `;
+
+  if (analysis) {
+    panels.answer.innerHTML += `
+      <h3>Summary</h3>
+      <p>${analysis}</p>
+    `;
+  } else {
+    panels.answer.innerHTML += `<p><i>Showing live information without analysis.</i></p>`;
+  }
+
+  // SOURCES
+  panels.sources.innerHTML = "";
+  sources.forEach(group => {
+    panels.sources.innerHTML += `<h3>${group.type.toUpperCase()}</h3>`;
+    group.results.forEach(r => {
+      panels.sources.innerHTML += `
+        <div class="card">
+          <b>${r.title}</b>
+          <p>${r.snippet}</p>
+          <a href="${r.link}" target="_blank">Open source</a>
+        </div>
+      `;
+    });
+  });
+
+  renderConfidence(confidence);
+  activateTab("answer");
+}
+
+// ===============================
+// CONFIDENCE RENDER
+// ===============================
+function renderConfidence(confidence) {
+  panels.confidence.innerHTML = "";
+
+  if (!confidence || confidence.score === undefined) {
+    panels.confidence.innerHTML = "<i>No confidence score available.</i>";
+    return;
+  }
+
+  panels.confidence.innerHTML = `
+    <h3>Confidence Score</h3>
+    <div class="confidence-score">${confidence.score}/100</div>
+    <h4>Signal Breakdown</h4>
+    <ul>
+      ${Object.entries(confidence.breakdown)
+        .map(([k, v]) => `<li><b>${k}</b>: ${v}</li>`)
+        .join("")}
+    </ul>
+    <p><i>${confidence.explanation}</i></p>
+  `;
+}

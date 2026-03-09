@@ -1,0 +1,134 @@
+{
+  "React": {
+    "scripts": ["react", "react-dom"],
+    "html": ["__REACT_DEVTOOLS_GLOBAL_HOOK__"],
+    "confidence": 70,
+    "category": "Frontend Framework"
+  },
+
+  "Next.js": {
+    "scripts": ["_next/static", "__NEXT_DATA__"],
+    "html": ["__NEXT_DATA__"],
+    "confidence": 85,
+    "category": "Frontend Framework"
+  },
+
+  "Angular": {
+    "scripts": ["angular", "zone.js"],
+    "html": ["ng-version"],
+    "confidence": 75,
+    "category": "Frontend Framework"
+  },
+
+  "Vue.js": {
+    "scripts": ["vue", "vue.runtime"],
+    "html": ["data-v-"],
+    "confidence": 75,
+    "category": "Frontend Framework"
+  },
+
+  "jQuery": {
+    "scripts": ["jquery"],
+    "confidence": 60,
+    "category": "Frontend Library"
+  },
+
+  "WordPress": {
+    "meta": ["wp-content", "wp-includes"],
+    "scripts": ["wp-content", "wp-includes"],
+    "confidence": 95,
+    "category": "CMS"
+  },
+
+  "Drupal": {
+    "meta": ["drupal-settings-json"],
+    "confidence": 90,
+    "category": "CMS"
+  },
+
+  "Shopify": {
+    "scripts": ["cdn.shopify.com"],
+    "confidence": 95,
+    "category": "E-commerce"
+  },
+
+  "Google Analytics": {
+    "scripts": ["google-analytics", "gtag.js"],
+    "cookies": ["_ga"],
+    "confidence": 90,
+    "category": "Analytics"
+  },
+
+  "Google Tag Manager": {
+    "scripts": ["googletagmanager.com"],
+    "confidence": 90,
+    "category": "Analytics"
+  },
+
+  "Hotjar": {
+    "scripts": ["hotjar.com"],
+    "confidence": 85,
+    "category": "Analytics"
+  },
+
+  "Cloudflare": {
+    "headers": ["cf-ray", "cf-cache-status"],
+    "confidence": 85,
+    "category": "CDN"
+  },
+
+  "Akamai": {
+    "headers": ["akamai-grn", "akamai-origin-hop"],
+    "confidence": 80,
+    "category": "CDN"
+  },
+
+  "AWS": {
+    "headers": ["x-amz-request-id", "x-amz-id-2"],
+    "confidence": 80,
+    "category": "Cloud"
+  },
+
+  "Azure": {
+    "headers": ["x-azure-ref"],
+    "confidence": 80,
+    "category": "Cloud"
+  },
+
+  "Netlify": {
+    "headers": ["x-nf-request-id"],
+    "confidence": 85,
+    "category": "Hosting"
+  },
+
+  "Vercel": {
+    "headers": ["x-vercel-id"],
+    "confidence": 90,
+    "category": "Hosting"
+  },
+
+  "Nginx": {
+    "headers": ["server"],
+    "meta": ["nginx"],
+    "confidence": 70,
+    "category": "Web Server"
+  },
+
+  "Apache": {
+    "headers": ["apache"],
+    "confidence": 70,
+    "category": "Web Server"
+  },
+
+  "Salesforce": {
+    "scripts": ["salesforce.com"],
+    "confidence": 85,
+    "category": "CRM"
+  },
+
+  "HubSpot": {
+    "scripts": ["hs-scripts", "hubspot"],
+    "confidence": 85,
+    "category": "Marketing"
+  }
+}

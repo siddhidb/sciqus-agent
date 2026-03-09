@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <title>Agentic AI – Company Intelligence</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <link rel="stylesheet" href="/static/style.css"/>
+</head>
+
+<body>
+<div class="app">
+
+  <!-- ================= LEFT SIDEBAR ================= -->
+  <aside class="sidebar">
+    <h1 class="logo">🧠 Agentic AI</h1>
+
+    <div class="section">
+      <h4>🔑 API Keys</h4>
+      <input id="geminiKey" placeholder="Gemini API Key"/>
+      <input id="serpapiKey" placeholder="SerpAPI Key"/>
+      <button onclick="saveKeys()">Save Keys</button>
+    </div>
+
+    <div class="section">
+      <h4>🕘 History</h4>
+      <ul id="chatList" class="history"></ul>
+    </div>
+  </aside>
+
+  <!-- ================= MAIN ================= -->
+  <main class="main">
+
+    <!-- INPUT -->
+    <div class="query-box">
+      <input
+        id="queryInput"
+        placeholder="Ask about a company (news, jobs, reviews, analysis...)"
+        onkeydown="if(event.key==='Enter') sendQuery()"
+      />
+      <button onclick="sendQuery()">Send</button>
+    </div>
+
+    <!-- TABS -->
+    <div class="tabs">
+      <button class="tab active" data-tab="answer">Answer</button>
+      <button class="tab" data-tab="sources">Sources</button>
+      <button class="tab" data-tab="inspector">Inspector</button>
+      <button class="tab" data-tab="confidence">Confidence</button>
+    </div>
+
+    <!-- ================= CONTENT PANELS ================= -->
+    <div class="content">
+
+      <!-- ANSWER -->
+      <section id="answer" class="panel" style="display:block;"></section>
+
+      <!-- SOURCES -->
+      <section id="sources" class="panel" style="display:none;"></section>
+
+      <!-- INSPECTOR -->
+      <!-- <section id="inspector" class="panel" style="display:none;">
+        <pre id="inspectorContent"></pre>
+      </section> -->
+    <!-- 🔍 INSPECTOR -->
+      <section id="inspector" class="panel">
+        <h3>Agent Inspector</h3>
+        <pre id="inspectorJson"></pre>
+      </section>
+
+      <!-- CONFIDENCE -->
+      <section id="confidence" class="panel" style="display:none;"></section>
+
+    </div>
+
+  </main>
+</div>
+
+<script src="/static/app.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,18 @@
+{
+  "WordPress": {
+    "categories": ["CMS"],
+    "html": ["wp-content", "wp-includes"]
+  },
+  "React": {
+    "categories": ["JavaScript Framework"],
+    "html": ["react", "__reactroot"]
+  },
+  "Next.js": {
+    "categories": ["JavaScript Framework"],
+    "html": ["_next/static"]
+  },
+  "Google Analytics": {
+    "categories": ["Analytics"],
+    "html": ["google-analytics", "gtag("]
+  }
+}

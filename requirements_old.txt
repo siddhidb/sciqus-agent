@@ -1,0 +1,12 @@
+langgraph
+langchain
+google-generativeai
+python-dotenv
+serpapi
+newsapi-python
+praw
+bs4
+fastapi
+uvicorn[standard]
+pydantic>=2
+networkx==3.4.2

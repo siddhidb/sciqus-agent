@@ -1,0 +1,290 @@
+/* ================= GLOBAL ================= */
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: radial-gradient(circle at top, #0f172a, #020617);
+    color: #e5e7eb;
+    font-family: Inter, system-ui, Arial, sans-serif;
+}
+
+.app {
+    display: flex;
+    height: 100vh;
+}
+
+/* ================= SIDEBAR ================= */
+.sidebar {
+    width: 260px;
+    background: #020617;
+    border-right: 1px solid #1e293b;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+}
+
+.logo {
+    margin: 0 0 16px;
+}
+
+.section {
+    margin-bottom: 18px;
+}
+
+.sidebar h4 {
+    margin-bottom: 8px;
+    font-size: 14px;
+    color: #93c5fd;
+}
+
+.sidebar input {
+    width: 100%;
+    padding: 10px;
+    margin-bottom: 8px;
+    background: #0f172a;
+    border: none;
+    border-radius: 8px;
+    color: white;
+}
+
+.sidebar button {
+    width: 100%;
+    padding: 10px;
+    background: #2563eb;
+    border: none;
+    border-radius: 8px;
+    color: white;
+    cursor: pointer;
+}
+
+.history {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.history li {
+    font-size: 13px;
+    padding: 6px;
+    border-radius: 6px;
+    cursor: pointer;
+    color: #cbd5f5;
+}
+
+.history li:hover {
+    background: #1e293b;
+}
+
+/* ================= MAIN ================= */
+.main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    padding: 16px 24px;
+}
+
+/* ================= QUERY ================= */
+.query-box {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 14px;
+}
+
+.query-box input {
+    flex: 1;
+    padding: 14px;
+    background: #020617;
+    border: 1px solid #1e293b;
+    border-radius: 10px;
+    color: white;
+}
+
+.query-box button {
+    padding: 14px 20px;
+    background: #2563eb;
+    border: none;
+    border-radius: 10px;
+    color: white;
+    cursor: pointer;
+}
+
+/* ================= TABS ================= */
+.tabs {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 12px;
+}
+
+.tab {
+    background: #020617;
+    border: 1px solid #1e293b;
+    padding: 8px 14px;
+    border-radius: 8px;
+    color: #cbd5f5;
+    cursor: pointer;
+}
+
+.tab.active {
+    background: #2563eb;
+    color: white;
+}
+
+/* ================= CONTENT ================= */
+.content {
+    flex: 1;
+    overflow-y: auto;
+}
+
+.panel {
+    display: none;
+}
+
+.panel.active {
+    display: block;
+}
+
+/* ================= COMPONENTS ================= */
+.card {
+    background: #020617;
+    border: 1px solid #1e293b;
+    border-radius: 12px;
+    padding: 14px;
+    margin-bottom: 12px;
+}
+
+.card a {
+    color: #60a5fa;
+    font-size: 13px;
+}
+
+.intent-chip {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 12px;
+    font-size: 12px;
+    background: #2563eb;
+    margin-bottom: 10px;
+}
+
+/* ================= LOADER ================= */
+.loader {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    opacity: 0.85;
+}
+
+.spinner {
+    width: 18px;
+    height: 18px;
+    border: 3px solid rgba(255,255,255,0.2);
+    border-top: 3px solid #2563eb;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+/* ================= SCROLL ================= */
+.content::-webkit-scrollbar {
+    width: 8px;
+}
+
+.content::-webkit-scrollbar-thumb {
+    background: #1e293b;
+    border-radius: 6px;
+}
+
+
+.confidence-score {
+    font-size: 36px;
+    font-weight: bold;
+    color: #3b82f6;
+    margin: 10px 0;
+}
+/* ================= PROCESS ANALYSIS ================= */
+
+.process-box {
+    background: #020617;
+    border: 1px solid #1e293b;
+    border-radius: 14px;
+    padding: 18px;
+    margin-top: 10px;
+}
+
+.process-title {
+    margin: 0 0 12px;
+    font-size: 16px;
+    color: #93c5fd;
+}
+
+/* live changing line (ChatGPT / Perplexity style) */
+.process-status {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 14px;
+    margin-bottom: 12px;
+    color: #e5e7eb;
+}
+
+/* timeline container */
+.timeline {
+    border-left: 2px solid #1e40af;
+    padding-left: 14px;
+    margin-left: 6px;
+    max-height: 240px;
+    overflow-y: auto;
+}
+
+/* each log line */
+.timeline-step {
+    font-size: 13px;
+    padding: 6px 0;
+    color: #cbd5f5;
+    position: relative;
+}
+
+.timeline-step::before {
+    content: "";
+    position: absolute;
+    left: -19px;
+    top: 10px;
+    width: 8px;
+    height: 8px;
+    background: #2563eb;
+    border-radius: 50%;
+}
+
+/* smoother scroll */
+.timeline::-webkit-scrollbar {
+    width: 6px;
+}
+
+.timeline::-webkit-scrollbar-thumb {
+    background: #1e293b;
+    border-radius: 6px;
+}
+
+
+.intent-signals-box {
+  background: #0f172a;
+  border: 1px solid #1e293b;
+  padding: 12px;
+  border-radius: 8px;
+  margin-bottom: 16px;
+}
+
+.intent-signals-box ul {
+  margin-left: 16px;
+}
+
+.signal-confidence {
+  color: #38bdf8;
+  margin-left: 6px;
+  font-weight: 500;
+}
